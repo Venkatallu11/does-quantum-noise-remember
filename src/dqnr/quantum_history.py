@@ -36,8 +36,9 @@ def _run(history: list[str], g: float, echo: bool = False) -> float:
     for symbol in history:
         state = u @ (gates[symbol] @ state)
     if echo:
+        # Each forward step is U G. Its inverse acts with U-dagger first.
         for symbol in reversed(history):
-            state = u.conj().T @ (gates[symbol].conj().T @ state)
+            state = gates[symbol].conj().T @ (u.conj().T @ state)
     rho = np.outer(state, state.conj()).reshape(2,2,2,2).trace(axis1=1, axis2=3)
     z = float(np.real(np.trace(np.array([[1,0],[0,-1]], complex) @ rho)))
     return float(np.clip((1 + z)/2, 0, 1))
